@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard · Cuppy Cakes Manager</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html">Cuppy Cakes <span>Manager</span></a>
+      <nav class="nav" aria-label="Main">
+        <a href="dashboard.html" aria-current="page">Dashboard</a>
+        <button type="button" class="btn btn-primary" id="logout-btn">Log out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="dashboard-top">
+      <div>
+        <h1 class="page-title" id="welcome">Your orders</h1>
+        <p class="page-subtitle">Track every custom order from New to Completed.</p>
+      </div>
+      <div>
+        <p class="hint">Your customer order link:</p>
+        <div class="share-link">
+          <code id="share-url"></code>
+          <button type="button" class="btn btn-secondary btn-small" id="copy-link">Copy</button>
+          <a class="btn btn-secondary btn-small" id="open-link" href="order.html" target="_blank" rel="noopener">Open</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert alert-success" id="flash" role="status" hidden></div>
+
+    <!-- Counts per status. Clicking one filters the table. Built by js/dashboard.js -->
+    <div class="status-filters" id="status-filters"></div>
+
+    <div class="toolbar">
+      <div class="field">
+        <label for="search">Search</label>
+        <input type="search" id="search" placeholder="Customer name, email, or order number">
+      </div>
+      <div class="field">
+        <label for="sort">Sort by</label>
+        <select id="sort">
+          <option value="pickup-asc">Pickup date (soonest first)</option>
+          <option value="pickup-desc">Pickup date (latest first)</option>
+          <option value="created-desc">Newest orders first</option>
+          <option value="price-desc">Price (highest first)</option>
+        </select>
+      </div>
+    </div>
+
+    <table class="orders-table">
+      <thead>
+        <tr>
+          <th scope="col">Customer</th>
+          <th scope="col">Order</th>
+          <th scope="col">Pickup</th>
+          <th scope="col">Estimate</th>
+          <th scope="col">Status</th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="orders-body"></tbody>
+    </table>
+    <div class="card empty-state" id="empty-state" hidden></div>
+  </main>
+
+  <!-- View / edit an order -->
+  <dialog id="edit-dialog" aria-labelledby="edit-title">
+    <form id="edit-form" class="dialog-body" novalidate>
+      <h2 id="edit-title">Edit order</h2>
+      <p class="hint" id="edit-meta"></p>
+
+      <div class="form-grid">
+        <div class="field full">
+          <label for="e-customerName">Customer name</label>
+          <input type="text" id="e-customerName" name="customerName" maxlength="80">
+          <p class="error-message" data-error-for="customerName"></p>
+        </div>
+        <div class="field">
+          <label for="e-customerEmail">Email</label>
+          <input type="email" id="e-customerEmail" name="customerEmail" maxlength="120">
+          <p class="error-message" data-error-for="customerEmail"></p>
+        </div>
+        <div class="field">
+          <label for="e-customerPhone">Phone <span class="optional">(optional)</span></label>
+          <input type="tel" id="e-customerPhone" name="customerPhone" maxlength="20">
+          <p class="error-message" data-error-for="customerPhone"></p>
+        </div>
+        <div class="field">
+          <label for="e-product">Product</label>
+          <select id="e-product" name="product"></select>
+          <p class="error-message" data-error-for="product"></p>
+        </div>
+        <div class="field">
+          <label for="e-quantity">Quantity</label>
+          <input type="number" id="e-quantity" name="quantity" min="1" step="1">
+          <p class="error-message" data-error-for="quantity"></p>
+        </div>
+        <div class="field">
+          <label for="e-flavour">Flavour</label>
+          <select id="e-flavour" name="flavour"></select>
+          <p class="error-message" data-error-for="flavour"></p>
+        </div>
+        <div class="field">
+          <label for="e-decoration">Decoration</label>
+          <select id="e-decoration" name="decoration"></select>
+          <p class="error-message" data-error-for="decoration"></p>
+        </div>
+        <div class="field">
+          <label for="e-pickupDate">Pickup date</label>
+          <input type="date" id="e-pickupDate" name="pickupDate">
+          <p class="error-message" data-error-for="pickupDate"></p>
+        </div>
+        <div class="field">
+          <label for="e-status">Status</label>
+          <select id="e-status" name="status"></select>
+        </div>
+        <div class="field full">
+          <label class="checkbox-option">
+            <input type="checkbox" id="e-glutenFree" name="glutenFree">
+            <span>Gluten-free</span>
+          </label>
+        </div>
+        <div class="field full">
+          <label for="e-instructions">Design ideas &amp; special requests</label>
+          <textarea id="e-instructions" name="instructions" maxlength="1000"></textarea>
+          <p class="error-message" data-error-for="instructions"></p>
+        </div>
+      </div>
+
+      <p><strong>New estimate: <span id="edit-price">$0.00</span></strong></p>
+
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" id="edit-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save changes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container">Cuppy Cakes Manager · SOEN 287 Web Programming project</div>
+  </footer>
+
+  <script src="js/pricing.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

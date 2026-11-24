@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account · Cuppy Cakes Manager</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html">Cuppy Cakes <span>Manager</span></a>
+      <nav class="nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="order.html">Place an order</a>
+        <a class="btn btn-primary" href="login.html">Baker login</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card auth-card">
+      <h1>Create your baker account</h1>
+      <p class="page-subtitle">Free to start. You'll get your own order-form link to share with customers.</p>
+
+      <div class="alert alert-error" id="form-error" role="alert" hidden></div>
+
+      <form id="register-form" novalidate>
+        <div class="field">
+          <label for="bakeryName">Bakery name</label>
+          <input type="text" id="bakeryName" name="bakeryName" autocomplete="organization" required maxlength="60" placeholder="e.g. Sweet Crumbs by Maya">
+          <p class="error-message" data-error-for="bakeryName"></p>
+        </div>
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" autocomplete="username" required minlength="3" maxlength="20">
+          <p class="hint">3–20 characters: lowercase letters, numbers, - or _. This goes in your order link.</p>
+          <p class="error-message" data-error-for="username"></p>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" autocomplete="new-password" required minlength="8">
+          <p class="hint">At least 8 characters, with at least one letter and one number.</p>
+          <p class="error-message" data-error-for="password"></p>
+        </div>
+        <div class="field">
+          <label for="confirmPassword">Confirm password</label>
+          <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" required>
+          <p class="error-message" data-error-for="confirmPassword"></p>
+        </div>
+        <button type="submit" class="btn btn-primary">Create account</button>
+      </form>
+
+      <p class="auth-switch">Already have an account? <a href="login.html">Log in</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">Cuppy Cakes Manager · SOEN 287 Web Programming project</div>
+  </footer>
+
+  <script src="js/pricing.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

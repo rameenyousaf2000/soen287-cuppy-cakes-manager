@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Cuppy Cakes Manager helps home-based bakers collect, organize, and track custom cake and cupcake orders in one place.">
+  <title>Cuppy Cakes Manager</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html">Cuppy Cakes <span>Manager</span></a>
+      <nav class="nav" aria-label="Main">
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="order.html">Place an order</a>
+        <a class="btn btn-primary" href="login.html">Baker login</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <h1>Every custom order, in one place.</h1>
+      <p>
+        Stop digging through Instagram DMs and text threads. Customers fill in one simple order form,
+        and you track every cake and cupcake order from New to Completed in your own dashboard.
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="register.html">Create a free baker account</a>
+        <a class="btn btn-secondary" href="order.html">See the customer order form</a>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <div class="features">
+      <article class="card feature">
+        <div class="icon" aria-hidden="true">📝</div>
+        <h3>One structured order form</h3>
+        <p>Product, flavour, quantity, pickup date and design notes all arrive together — no more missing details.</p>
+      </article>
+      <article class="card feature">
+        <div class="icon" aria-hidden="true">💲</div>
+        <h3>Instant price estimate</h3>
+        <p>Customers see an estimated price update live as they choose options, so fewer back-and-forth messages.</p>
+      </article>
+      <article class="card feature">
+        <div class="icon" aria-hidden="true">📋</div>
+        <h3>Simple order tracking</h3>
+        <p>Move each order through New → Confirmed → Baking → Ready → Completed and see what's due soon.</p>
+      </article>
+    </div>
+
+    <section class="section">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><strong>Share your link.</strong><br>Post your personal order-form link in your Instagram bio or send it to customers.</li>
+        <li><strong>Customer orders.</strong><br>They pick what they want, see a price estimate, and submit.</li>
+        <li><strong>You manage it.</strong><br>The order appears in your dashboard, where you can edit, update its status, or delete it.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">Cuppy Cakes Manager · SOEN 287 Web Programming project</div>
+  </footer>
+
+  <script src="js/pricing.js"></script>
+  <script src="js/store.js"></script>
+  <script>Store.seedDemoData();</script>
+</body>
+</html>

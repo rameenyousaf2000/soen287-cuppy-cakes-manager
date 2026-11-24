@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Baker Login · Cuppy Cakes Manager</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html">Cuppy Cakes <span>Manager</span></a>
+      <nav class="nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="order.html">Place an order</a>
+        <a href="login.html" aria-current="page">Baker login</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card auth-card">
+      <h1>Baker login</h1>
+      <p class="page-subtitle">Sign in to see and manage your orders.</p>
+
+      <div class="alert alert-info" id="demo-hint">
+        Demo account — username <strong>demo</strong>, password <strong>cupcakes123</strong>
+      </div>
+      <div class="alert alert-error" id="form-error" role="alert" hidden></div>
+
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" autocomplete="username" required>
+          <p class="error-message" data-error-for="username"></p>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" autocomplete="current-password" required>
+          <p class="error-message" data-error-for="password"></p>
+        </div>
+        <button type="submit" class="btn btn-primary">Log in</button>
+      </form>
+
+      <p class="auth-switch">New here? <a href="register.html">Create a baker account</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">Cuppy Cakes Manager · SOEN 287 Web Programming project</div>
+  </footer>
+
+  <script src="js/pricing.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

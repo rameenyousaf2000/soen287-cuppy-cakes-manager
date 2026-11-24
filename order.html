@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Place a Custom Order · Cuppy Cakes Manager</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html">Cuppy Cakes <span>Manager</span></a>
+      <nav class="nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="order.html" aria-current="page">Place an order</a>
+        <a class="btn btn-primary" href="login.html">Baker login</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- The form. Hidden after a successful submit. -->
+    <section id="order-section">
+      <h1 class="page-title">Place a custom order</h1>
+      <p class="page-subtitle" id="order-subtitle">Tell us what you'd like and we'll get back to you to confirm.</p>
+
+      <div class="alert alert-error" id="form-error" role="alert" hidden></div>
+
+      <div class="order-layout">
+        <form id="order-form" class="card" novalidate>
+          <fieldset>
+            <legend>Bakery</legend>
+            <div class="field">
+              <label for="baker">Who are you ordering from?</label>
+              <select id="baker" name="baker" required></select>
+              <p class="error-message" data-error-for="baker"></p>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Your details</legend>
+            <div class="form-grid">
+              <div class="field full">
+                <label for="customerName">Full name</label>
+                <input type="text" id="customerName" name="customerName" autocomplete="name" required minlength="2" maxlength="80">
+                <p class="error-message" data-error-for="customerName"></p>
+              </div>
+              <div class="field">
+                <label for="customerEmail">Email</label>
+                <input type="email" id="customerEmail" name="customerEmail" autocomplete="email" required maxlength="120">
+                <p class="error-message" data-error-for="customerEmail"></p>
+              </div>
+              <div class="field">
+                <label for="customerPhone">Phone <span class="optional">(optional)</span></label>
+                <input type="tel" id="customerPhone" name="customerPhone" autocomplete="tel" placeholder="514-555-0123" maxlength="20">
+                <p class="error-message" data-error-for="customerPhone"></p>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Your order</legend>
+            <div class="form-grid">
+              <div class="field">
+                <label for="product">Product</label>
+                <select id="product" name="product" required>
+                  <option value="">Choose a product…</option>
+                </select>
+                <p class="error-message" data-error-for="product"></p>
+              </div>
+              <div class="field">
+                <label for="quantity">Quantity</label>
+                <input type="number" id="quantity" name="quantity" required min="1" step="1" inputmode="numeric">
+                <p class="hint" id="quantity-hint">Choose a product first.</p>
+                <p class="error-message" data-error-for="quantity"></p>
+              </div>
+              <div class="field">
+                <label for="flavour">Flavour</label>
+                <select id="flavour" name="flavour" required>
+                  <option value="">Choose a flavour…</option>
+                </select>
+                <p class="error-message" data-error-for="flavour"></p>
+              </div>
+              <div class="field">
+                <label for="pickupDate">Pickup date</label>
+                <input type="date" id="pickupDate" name="pickupDate" required>
+                <p class="hint" id="pickup-hint"></p>
+                <p class="error-message" data-error-for="pickupDate"></p>
+              </div>
+              <div class="field full">
+                <span id="decoration-label"><strong>Decoration</strong></span>
+                <div class="radio-group" id="decoration-options" role="radiogroup" aria-labelledby="decoration-label"></div>
+                <p class="error-message" data-error-for="decoration"></p>
+              </div>
+              <div class="field full">
+                <label class="checkbox-option">
+                  <input type="checkbox" id="glutenFree" name="glutenFree">
+                  <span>Make it gluten-free <span class="optional">(+15%)</span></span>
+                </label>
+              </div>
+              <div class="field full">
+                <label for="instructions">Design ideas &amp; special requests <span class="optional">(optional)</span></label>
+                <textarea id="instructions" name="instructions" maxlength="1000" placeholder="Colours, theme, writing on the cake, allergies, occasion…"></textarea>
+                <p class="hint char-count"><span id="char-count">0</span> / 1000</p>
+              </div>
+            </div>
+          </fieldset>
+
+          <button type="submit" class="btn btn-primary">Submit order request</button>
+        </form>
+
+        <!-- Live price estimate, updated by js/order.js -->
+        <aside class="card price-panel" aria-live="polite">
+          <h2>Estimated price</h2>
+          <ul class="price-lines" id="price-lines"></ul>
+          <div class="price-total">
+            <span>Total</span>
+            <strong id="price-total">$0.00</strong>
+          </div>
+          <p class="hint">This is an estimate. The baker will confirm the final price with you.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Shown after the order is submitted. -->
+    <section id="confirmation-section" class="card confirmation" hidden>
+      <div class="big-icon" aria-hidden="true">🧁</div>
+      <h1>Order request sent!</h1>
+      <p>Your order number is <strong id="confirm-id"></strong>. The baker will contact you to confirm the details and final price.</p>
+      <dl class="summary-list" id="confirm-summary"></dl>
+      <a class="btn btn-secondary" href="order.html">Place another order</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">Cuppy Cakes Manager · SOEN 287 Web Programming project</div>
+  </footer>
+
+  <script src="js/pricing.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/order.js"></script>
+</body>
+</html>
