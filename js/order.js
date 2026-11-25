@@ -1,10 +1,5 @@
 /*
- * order.js — the customer order form (order.html)
- *
- * 1. Fills the dropdowns/radio buttons from the PRICING data (so prices live in one file).
- * 2. Recalculates the estimated price every time the customer changes something.
- * 3. Validates the form and shows friendly error messages next to each field.
- * 4. Saves the order and shows a confirmation.
+ * order.js — customer order form: options, live price estimate, validation, submit.
  */
 Store.seedDemoData();
 

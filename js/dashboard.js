@@ -1,13 +1,6 @@
 /*
- * dashboard.js — the baker's private dashboard (dashboard.html)
- *
- * - Only shows orders that belong to the logged-in baker.
- * - Status counts that double as filters, plus search and sort.
- * - Change an order's status right from the table.
- * - Edit an order in a pop-up dialog, or delete it.
- *
- * Security note: customer text is always inserted with textContent (never innerHTML),
- * so a customer can't inject HTML or scripts through the order form.
+ * dashboard.js — baker dashboard: filters, search, sort, status changes, edit, delete.
+ * Customer text is always added with textContent (not innerHTML) to prevent XSS.
  */
 Store.seedDemoData();
 

@@ -1,11 +1,5 @@
 /*
- * validation.js — rules for what makes an order valid.
- *
- * Used by the customer order form AND the baker's edit form, so the rules are written once.
- * The future Node.js server will run these same checks again (server-side validation),
- * because anything in the browser can be bypassed.
- *
- * validateOrder(data) returns an object of { fieldName: "error message" }.
+ * validation.js — validateOrder(data) returns { field: errorMessage }.
  * An empty object means the order is valid.
  */
 (function (exportTo, Pricing) {

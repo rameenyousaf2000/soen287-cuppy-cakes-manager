@@ -1,8 +1,5 @@
 /*
- * auth.js — login.html and register.html
- *
- * Validates the forms and logs the baker in. For now this uses Store (localStorage).
- * Later the same forms will send their data to the server (POST /api/login, /api/register).
+ * auth.js — login and register forms.
  */
 Store.seedDemoData();
 

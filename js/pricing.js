@@ -1,13 +1,6 @@
 /*
- * pricing.js — the ONE place where prices live.
- *
- * Right now the order form uses it to show a live estimate as the customer picks options.
- *
- * Later, the Node.js back end will require() this same file so the server can recalculate
- * the price itself when an order is submitted. (A server should never trust a price sent by
- * the browser, because a user could edit it.)
- *
- * The wrapper at the bottom makes the same code work in both the browser and Node.js.
+ * pricing.js — price list and price calculation.
+ * Works in the browser (window.Pricing) and in Node.js (module.exports).
  */
 (function (exportTo) {
   const PRICING = {
@@ -54,11 +47,7 @@
     return Math.round(n * 100) / 100;
   }
 
-  /*
-   * Calculates the estimated price of an order.
-   * Returns { total, lines } where lines is a list of { label, amount } for the breakdown,
-   * or null if the product isn't chosen yet.
-   */
+  // Returns { total, lines } for the price breakdown, or null if no product/quantity yet.
   function calculatePrice(order) {
     const product = PRICING.products[order.product];
     const quantity = Number(order.quantity);

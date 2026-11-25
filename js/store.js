@@ -1,15 +1,6 @@
 /*
- * store.js — TEMPORARY data layer for the front-end phase.
- *
- * Right now there is no server, so orders and baker accounts are saved in the browser's
- * localStorage. Every page talks to data ONLY through the functions in this file.
- *
- * When the Node.js back end is built, these functions will be rewritten to call the
- * server with fetch() (e.g. Store.addOrder -> POST /api/orders) and the pages using them
- * will not need to change.
- *
- * NOTE: this is NOT secure (anyone can open DevTools and read localStorage). Real login,
- * password hashing, and "each baker only sees their own orders" happen on the server later.
+ * store.js — saves orders and baker accounts in localStorage.
+ * All pages read and write data through these functions.
  */
 const Store = (function () {
   const ORDERS_KEY = 'ccm-orders';
@@ -60,7 +51,7 @@ const Store = (function () {
     if (bakers.some((b) => b.username === clean)) {
       return { ok: false, error: 'That username is already taken.' };
     }
-    // Placeholder only: the real server will store a HASHED password, never plain text.
+    // TODO: hash passwords once the back end is added.
     bakers.push({ username: clean, bakeryName: bakeryName.trim(), password, createdAt: new Date().toISOString() });
     write(BAKERS_KEY, bakers);
     sessionStorage.setItem(SESSION_KEY, clean);
@@ -124,8 +115,7 @@ const Store = (function () {
 
   /* ---------------- Demo data ---------------- */
 
-  // Creates a demo baker + a few sample orders the first time the site is opened,
-  // so the dashboard isn't empty during the demo. Login: demo / cupcakes123
+  // Creates a demo baker and sample orders on the first visit (login: demo / cupcakes123).
   function seedDemoData() {
     if (findBaker('demo')) return;
 
