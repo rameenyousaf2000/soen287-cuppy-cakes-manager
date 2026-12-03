@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+  <!-- Top bar: logo and menu (same on every page) -->
   <header class="site-header">
     <div class="container">
       <a class="logo" href="index.html"><span aria-hidden="true">🧁</span> Cuppy Cakes <span>Manager</span></a>
@@ -23,8 +24,10 @@
       <h1>Create your baker account</h1>
       <p class="page-subtitle">Free to start. You'll get your own order-form link to share with customers.</p>
 
+      <!-- Red error box, hidden until js/auth.js shows a message -->
       <div class="alert alert-error" id="form-error" role="alert" hidden></div>
 
+      <!-- Create-account form: checked in js/auth.js, then by the server (POST /api/register) -->
       <form id="register-form" novalidate>
         <div class="field">
           <label for="bakeryName">Bakery name</label>
@@ -55,10 +58,12 @@
     </section>
   </main>
 
+  <!-- Footer -->
   <footer class="site-footer">
     <div class="container">Cuppy Cakes Manager · SOEN 287 Web Programming project</div>
   </footer>
 
+  <!-- store.js talks to the server, auth.js runs this form -->
   <script src="js/store.js"></script>
   <script src="js/auth.js"></script>
 </body>

@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+  <!-- Top bar: logo and menu (same on every page) -->
   <header class="site-header">
     <div class="container">
       <a class="logo" href="index.html"><span aria-hidden="true">🧁</span> Cuppy Cakes <span>Manager</span></a>
@@ -23,11 +24,14 @@
       <h1>Baker login</h1>
       <p class="page-subtitle">Sign in to see and manage your orders.</p>
 
+      <!-- Demo account details shown for the demo -->
       <div class="alert alert-info" id="demo-hint">
         Demo account — username <strong>demo</strong>, password <strong>cupcakes123</strong>
       </div>
+      <!-- Red error box, hidden until js/auth.js shows a message -->
       <div class="alert alert-error" id="form-error" role="alert" hidden></div>
 
+      <!-- Login form: checked in js/auth.js, then by the server (POST /api/login) -->
       <form id="login-form" novalidate>
         <div class="field">
           <label for="username">Username</label>
@@ -46,10 +50,12 @@
     </section>
   </main>
 
+  <!-- Footer -->
   <footer class="site-footer">
     <div class="container">Cuppy Cakes Manager · SOEN 287 Web Programming project</div>
   </footer>
 
+  <!-- store.js talks to the server, auth.js runs this form -->
   <script src="js/store.js"></script>
   <script src="js/auth.js"></script>
 </body>
