@@ -5,7 +5,13 @@ A web app that helps home-based bakers collect, organize, and track custom cake 
 - **Customers** fill in one order form and see a live price estimate.
 - **Bakers** create an account, log in, and manage their orders in a private dashboard (New → Confirmed → Baking → Ready → Completed).
 
-SOEN 287 Web Programming project.
+SOEN 287 Web Programming project (Fall 2026).
+
+## Team
+
+| Member | Role |
+|---|---|
+| Rameen Yousaf | Individual project: design, front end, back end, testing |
 
 ## Tech stack
 
