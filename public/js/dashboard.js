@@ -8,7 +8,7 @@ const state = { status: 'All', search: '', sort: 'pickup-asc' };
 let baker = null;  // the logged-in baker
 let orders = [];   // this baker's orders, as last loaded from the server
 
-/* ---------- Messages ---------- */
+// Messages
 
 let flashTimer;
 function flash(message, type) {
@@ -29,7 +29,7 @@ function handleFailure(result) {
   flash(result.error, 'error');
 }
 
-/* ---------- Helpers ---------- */
+// Helpers
 
 function money(n) {
   return '$' + Number(n || 0).toFixed(2);
@@ -64,7 +64,7 @@ function dueBadge(order) {
   return null;
 }
 
-/* ---------- Status filter buttons ---------- */
+// Status filter buttons
 
 function renderFilters() {
   const box = document.getElementById('status-filters');
@@ -84,7 +84,7 @@ function renderFilters() {
   });
 }
 
-/* ---------- Orders table ---------- */
+// Orders table
 
 function visibleOrders() {
   const search = state.search.toLowerCase();
@@ -240,7 +240,7 @@ document.getElementById('sort').addEventListener('change', (e) => {
   render();
 });
 
-/* ---------- Edit dialog ---------- */
+// Edit dialog
 
 const dialog = document.getElementById('edit-dialog');
 const editForm = document.getElementById('edit-form');
@@ -355,7 +355,7 @@ async function copyText(text) {
   }
 }
 
-/* ---------- Start ---------- */
+// Start
 
 async function init() {
   const me = await Store.currentBaker();

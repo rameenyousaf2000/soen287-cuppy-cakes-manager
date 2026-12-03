@@ -35,7 +35,7 @@ seedIfEmpty();
 const app = express();
 app.disable('x-powered-by');
 
-/* ---------- Security settings for every response ---------- */
+// Security settings for every response
 app.use((req, res, next) => {
   res.set({
     'X-Content-Type-Options': 'nosniff',
@@ -62,7 +62,7 @@ app.use(session({
   },
 }));
 
-/* ---------- API protections ---------- */
+// API protections
 app.use('/api', (req, res, next) => {
   res.set('Cache-Control', 'no-store');
   // Changes must come from our own pages (they send this header). Other websites
@@ -73,7 +73,7 @@ app.use('/api', (req, res, next) => {
   next();
 });
 
-/* ---------- Helpers ---------- */
+// Helpers
 
 function bodyOf(req) {
   const b = req.body;
@@ -122,7 +122,7 @@ function startSession(req, res, user, status) {
   });
 }
 
-/* ---------- Login rate limit: 5 wrong tries per username per 15 minutes ---------- */
+// Login rate limit: 5 wrong tries per username per 15 minutes
 const failedLogins = new Map();
 const LOCK_WINDOW = 15 * 60 * 1000;
 const MAX_FAILURES = 5;
@@ -143,7 +143,7 @@ function recordFailure(key) {
   else entry.count += 1;
 }
 
-/* ---------- Public routes ---------- */
+// Public routes
 
 app.get('/api/bakers', (req, res) => {
   const bakers = storage.getUsers().map(publicBaker).sort((a, b) => a.bakeryName.localeCompare(b.bakeryName));
@@ -176,7 +176,7 @@ app.post('/api/orders', (req, res) => {
   res.status(201).json({ order });
 });
 
-/* ---------- Accounts ---------- */
+// Accounts
 
 app.post('/api/register', (req, res) => {
   const body = bodyOf(req);
@@ -234,7 +234,7 @@ app.get('/api/me', (req, res) => {
   res.json({ baker: user ? publicBaker(user) : null });
 });
 
-/* ---------- The baker's orders (login required) ---------- */
+// The baker's orders (login required)
 
 app.get('/api/orders', requireLogin, (req, res) => {
   const orders = storage.getOrders().filter((o) => o.baker === req.user.username);
@@ -280,7 +280,7 @@ app.delete('/api/orders/:id', requireLogin, (req, res) => {
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));
 
-/* ---------- Pages ---------- */
+// Pages
 
 // The dashboard page is only sent to logged-in bakers.
 app.get(['/dashboard', '/dashboard.html'], (req, res, next) => {
@@ -292,7 +292,7 @@ app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] })
 
 app.use((req, res) => res.status(404).sendFile(path.join(__dirname, 'public', '404.html')));
 
-/* ---------- Errors ---------- */
+// Errors
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid request.' });

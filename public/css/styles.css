@@ -1,8 +1,8 @@
-/* =========================================================
-   Cuppy Cakes Manager — shared styles for every page
-   Baby pink theme: soft pinks, rounded shapes, gentle shadows.
-   Text colours are dark enough to stay easy to read.
-   ========================================================= */
+/*
+ * Cuppy Cakes Manager — shared styles for every page
+ * Baby pink theme: soft pinks, rounded shapes, gentle shadows.
+ * Text colours are dark enough to stay easy to read.
+ */
 
 :root {
   /* pinks, from lightest to darkest */
@@ -80,7 +80,7 @@ a { color: var(--berry); }
   padding: 0 16px;
 }
 
-/* ---------- Header / navigation ---------- */
+/* Header / navigation */
 .site-header {
   background: rgba(255, 219, 232, 0.92);
   border-bottom: 1px solid var(--pink-300);
@@ -127,7 +127,7 @@ a { color: var(--berry); }
 .nav a:hover,
 .nav a[aria-current="page"] { background: var(--white); }
 
-/* ---------- Buttons ---------- */
+/* Buttons */
 .btn {
   display: inline-block;
   padding: 11px 22px;
@@ -160,7 +160,7 @@ a { color: var(--berry); }
 .nav a.btn-primary:hover { color: var(--berry-dark); }
 .nav a.btn-primary:hover { background: var(--pink-300); }
 
-/* ---------- Cards & layout ---------- */
+/* Cards & layout */
 .card {
   background: var(--white);
   border: 1px solid var(--border);
@@ -174,7 +174,7 @@ main { padding: 32px 0 48px; }
 .page-title { margin-bottom: 4px; }
 .page-subtitle { color: var(--muted); margin: 0 0 24px; }
 
-/* ---------- Home page ---------- */
+/* Home page */
 .hero {
   background: linear-gradient(135deg, var(--pink-200) 0%, var(--pink-100) 45%, var(--lavender) 100%);
   padding: 64px 0 80px;
@@ -252,7 +252,7 @@ main { padding: 32px 0 48px; }
 
 .section { margin-top: 48px; }
 
-/* ---------- Forms ---------- */
+/* Forms */
 .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -345,7 +345,7 @@ textarea:focus,
 
 .char-count { text-align: right; }
 
-/* ---------- Order page: form + sticky price panel ---------- */
+/* Order page: form + sticky price panel */
 .order-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
@@ -385,7 +385,7 @@ textarea:focus,
 
 .price-panel .hint { margin-top: 12px; }
 
-/* ---------- Messages ---------- */
+/* Messages */
 .alert {
   padding: 12px 16px;
   border-radius: var(--radius-small);
@@ -415,13 +415,13 @@ textarea:focus,
 .summary-list dt { font-weight: 700; color: var(--muted); }
 .summary-list dd { margin: 0; }
 
-/* ---------- Login / register ---------- */
+/* Login / register */
 .auth-card { max-width: 440px; margin: 0 auto; }
 .auth-card form { display: grid; gap: 16px; }
 .auth-card .btn { width: 100%; }
 .auth-switch { text-align: center; color: var(--muted); margin: 16px 0 0; }
 
-/* ---------- Dashboard ---------- */
+/* Dashboard */
 .dashboard-top {
   display: flex;
   justify-content: space-between;
@@ -553,7 +553,7 @@ dialog::backdrop { background: rgba(140, 47, 90, 0.35); }
 .dialog-body { padding: 24px; max-height: 85vh; overflow-y: auto; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
 
-/* ---------- Footer ---------- */
+/* Footer */
 .site-footer {
   border-top: 1px solid var(--border);
   padding: 20px 0;
@@ -563,7 +563,7 @@ dialog::backdrop { background: rgba(140, 47, 90, 0.35); }
   background: var(--pink-100);
 }
 
-/* ---------- Responsive (phones & small tablets) ---------- */
+/* Responsive (phones & small tablets) */
 @media (max-width: 860px) {
   .order-layout { grid-template-columns: 1fr; }
   .price-panel { position: static; }

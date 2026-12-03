@@ -14,7 +14,7 @@ const fields = {
   instructions: document.getElementById('instructions'),
 };
 
-/* ---------- 1. Build the form options ---------- */
+// 1. Build the form options
 
 function addOption(select, value, text) {
   const option = document.createElement('option');
@@ -77,7 +77,7 @@ fields.pickupDate.min = Store.dateFromToday(P.minLeadDays);
 document.getElementById('pickup-hint').textContent =
   `Orders within ${P.rushDays} days have a $${P.rushFee} rush fee.`;
 
-/* ---------- 2. Live price estimate ---------- */
+// 2. Live price estimate
 
 function readForm() {
   const checkedDecoration = form.querySelector('input[name="decoration"]:checked');
@@ -150,7 +150,7 @@ fields.instructions.addEventListener('input', () => {
   document.getElementById('char-count').textContent = fields.instructions.value.length;
 });
 
-/* ---------- 3. Validation ---------- */
+// 3. Validation
 
 function showErrors(errors) {
   form.querySelectorAll('[data-error-for]').forEach((p) => {
@@ -183,7 +183,7 @@ function showFormError(message) {
   errorBox.hidden = !message;
 }
 
-/* ---------- 4. Submit ---------- */
+// 4. Submit
 
 function focusFirstError() {
   const firstInvalid = form.querySelector('.field.invalid input, .field.invalid select, .field.invalid textarea');

@@ -29,7 +29,7 @@ Store.currentBaker().then((result) => {
   if (result.ok && result.baker) window.location.href = 'dashboard.html';
 });
 
-/* ---------- Login ---------- */
+// Login
 const loginForm = document.getElementById('login-form');
 if (loginForm) {
   const button = loginForm.querySelector('button[type="submit"]');
@@ -57,7 +57,7 @@ if (loginForm) {
   });
 }
 
-/* ---------- Register ---------- */
+// Register
 const registerForm = document.getElementById('register-form');
 if (registerForm) {
   const button = registerForm.querySelector('button[type="submit"]');
