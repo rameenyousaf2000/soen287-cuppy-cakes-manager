@@ -1,0 +1,18 @@
+{
+  "name": "cuppy-cakes-manager",
+  "version": "1.0.0",
+  "description": "Helps home-based bakers collect, organize, and track custom cake and cupcake orders in one place.",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "reset": "node server/seed.js --reset"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "express-session": "^1.18.1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

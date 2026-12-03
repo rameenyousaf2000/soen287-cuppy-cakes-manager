@@ -23,7 +23,7 @@
     const phone = String(data.customerPhone || '').trim();
     if (phone && !PHONE_PATTERN.test(phone)) errors.customerPhone = 'Phone can only contain numbers, spaces, and + ( ) - .';
 
-    const product = P.products[data.product];
+    const product = Pricing.lookup(P.products, data.product);
     if (!product) errors.product = 'Please choose a product.';
 
     const quantity = Number(data.quantity);
@@ -33,8 +33,8 @@
       errors.quantity = `${product.label}: order between ${product.min} and ${product.max}.`;
     }
 
-    if (!P.flavours[data.flavour]) errors.flavour = 'Please choose a flavour.';
-    if (!P.decorations[data.decoration]) errors.decoration = 'Please choose a decoration style.';
+    if (!Pricing.lookup(P.flavours, data.flavour)) errors.flavour = 'Please choose a flavour.';
+    if (!Pricing.lookup(P.decorations, data.decoration)) errors.decoration = 'Please choose a decoration style.';
 
     const date = String(data.pickupDate || '');
     if (!DATE_PATTERN.test(date) || Number.isNaN(Date.parse(date))) {

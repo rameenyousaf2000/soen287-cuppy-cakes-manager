@@ -34,6 +34,11 @@
     minLeadDays: 1,        // pickup must be at least this many days from today
   };
 
+  // Looks up a key only if the object really has it (blocks tricks like "__proto__").
+  function lookup(table, key) {
+    return typeof key === 'string' && Object.prototype.hasOwnProperty.call(table, key) ? table[key] : null;
+  }
+
   // Number of whole days from today to the given "YYYY-MM-DD" date.
   function daysUntil(dateString, today) {
     const now = today ? new Date(today) : new Date();
@@ -49,7 +54,7 @@
 
   // Returns { total, lines } for the price breakdown, or null if no product/quantity yet.
   function calculatePrice(order) {
-    const product = PRICING.products[order.product];
+    const product = lookup(PRICING.products, order.product);
     const quantity = Number(order.quantity);
     if (!product || !Number.isFinite(quantity) || quantity <= 0) return null;
 
@@ -58,12 +63,12 @@
       { label: `${quantity} × ${product.label} @ $${product.unitPrice.toFixed(2)}`, amount: base },
     ];
 
-    const flavour = PRICING.flavours[order.flavour];
+    const flavour = lookup(PRICING.flavours, order.flavour);
     if (flavour && flavour.extra > 0) {
       lines.push({ label: `${flavour.label} flavour (+${flavour.extra * 100}%)`, amount: base * flavour.extra });
     }
 
-    const decoration = PRICING.decorations[order.decoration];
+    const decoration = lookup(PRICING.decorations, order.decoration);
     if (decoration && decoration.extra > 0) {
       lines.push({ label: `${decoration.label.split(' (')[0]} decoration (+${decoration.extra * 100}%)`, amount: base * decoration.extra });
     }
@@ -89,4 +94,5 @@
   exportTo.PRICING = PRICING;
   exportTo.calculatePrice = calculatePrice;
   exportTo.daysUntil = daysUntil;
+  exportTo.lookup = lookup;
 })(typeof module !== 'undefined' ? module.exports : (window.Pricing = {}));

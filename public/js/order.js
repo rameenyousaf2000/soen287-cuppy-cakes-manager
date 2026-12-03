@@ -1,8 +1,6 @@
 /*
  * order.js — customer order form: options, live price estimate, validation, submit.
  */
-Store.seedDemoData();
-
 const form = document.getElementById('order-form');
 const P = Pricing.PRICING;
 
@@ -25,15 +23,29 @@ function addOption(select, value, text) {
   select.appendChild(option);
 }
 
-// Bakery dropdown. A baker's personal link looks like order.html?baker=demo
-const bakers = Store.getBakers();
-const requestedBaker = new URLSearchParams(window.location.search).get('baker');
-addOption(fields.baker, '', 'Choose a bakery…');
-bakers.forEach((b) => addOption(fields.baker, b.username, b.bakeryName));
-if (requestedBaker && Store.findBaker(requestedBaker)) {
-  fields.baker.value = requestedBaker.toLowerCase();
-  document.getElementById('order-subtitle').textContent =
-    `Ordering from ${Store.findBaker(requestedBaker).bakeryName}. Tell us what you'd like and we'll get back to you to confirm.`;
+// Bakery dropdown, loaded from the server. A baker's personal link looks like order.html?baker=demo
+let bakers = [];
+
+function findBaker(username) {
+  return bakers.find((b) => b.username === String(username || '').toLowerCase()) || null;
+}
+
+async function loadBakers() {
+  const result = await Store.getBakers();
+  if (!result.ok) {
+    showFormError(result.error);
+    return;
+  }
+  bakers = result.bakers;
+  addOption(fields.baker, '', 'Choose a bakery…');
+  bakers.forEach((b) => addOption(fields.baker, b.username, b.bakeryName));
+
+  const requested = findBaker(new URLSearchParams(window.location.search).get('baker'));
+  if (requested) {
+    fields.baker.value = requested.username;
+    document.getElementById('order-subtitle').textContent =
+      `Ordering from ${requested.bakeryName}. Tell us what you'd like and we'll get back to you to confirm.`;
+  }
 }
 
 Object.entries(P.products).forEach(([key, p]) => {
@@ -161,41 +173,64 @@ form.addEventListener('focusout', (event) => {
 
 function collectErrors(data) {
   const errors = Validation.validateOrder(data);
-  if (!data.baker || !Store.findBaker(data.baker)) errors.baker = 'Please choose a bakery.';
+  if (!findBaker(data.baker)) errors.baker = 'Please choose a bakery.';
   return errors;
+}
+
+function showFormError(message) {
+  const errorBox = document.getElementById('form-error');
+  errorBox.textContent = message;
+  errorBox.hidden = !message;
 }
 
 /* ---------- 4. Submit ---------- */
 
-form.addEventListener('submit', (event) => {
+function focusFirstError() {
+  const firstInvalid = form.querySelector('.field.invalid input, .field.invalid select, .field.invalid textarea');
+  if (firstInvalid) firstInvalid.focus();
+}
+
+const submitButton = form.querySelector('button[type="submit"]');
+
+form.addEventListener('submit', async (event) => {
   event.preventDefault(); // stop the browser from reloading the page
+  if (submitButton.disabled) return; // already sending
 
   const data = readForm();
   const errors = collectErrors(data);
   showErrors(errors);
-
-  const errorBox = document.getElementById('form-error');
   if (Object.keys(errors).length > 0) {
-    errorBox.textContent = 'Please fix the highlighted fields and try again.';
-    errorBox.hidden = false;
-    const firstInvalid = form.querySelector('.field.invalid input, .field.invalid select, .field.invalid textarea');
-    if (firstInvalid) firstInvalid.focus();
+    showFormError('Please fix the highlighted fields and try again.');
+    focusFirstError();
     return;
   }
-  errorBox.hidden = true;
+  showFormError('');
 
-  const estimate = Pricing.calculatePrice(data);
-  const saved = Store.addOrder({ ...data, estimatedPrice: estimate.total });
-  showConfirmation(saved);
+  // Send it to the server. The server checks everything again and calculates the price itself.
+  submitButton.disabled = true;
+  submitButton.textContent = 'Sending…';
+  const result = await Store.addOrder(data);
+  submitButton.disabled = false;
+  submitButton.textContent = 'Submit order request';
+
+  if (!result.ok) {
+    showErrors(result.errors);
+    showFormError(result.error);
+    focusFirstError();
+    return;
+  }
+  showConfirmation(result.order);
 });
 
 function showConfirmation(order) {
   document.getElementById('order-section').hidden = true;
   document.getElementById('confirmation-section').hidden = false;
   document.getElementById('confirm-id').textContent = order.id;
+  // "Place another order" keeps the same bakery selected.
+  document.getElementById('another-order').href = `order.html?baker=${encodeURIComponent(order.baker)}`;
 
   const rows = [
-    ['Bakery', Store.findBaker(order.baker).bakeryName],
+    ['Bakery', findBaker(order.baker).bakeryName],
     ['Product', `${order.quantity} × ${P.products[order.product].label}`],
     ['Flavour', P.flavours[order.flavour].label],
     ['Decoration', P.decorations[order.decoration].label.split(' (')[0]],
@@ -215,3 +250,4 @@ function showConfirmation(order) {
 }
 
 updatePrice();
+loadBakers();

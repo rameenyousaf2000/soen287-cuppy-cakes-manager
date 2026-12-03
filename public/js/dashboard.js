@@ -1,47 +1,32 @@
 /*
  * dashboard.js — baker dashboard: filters, search, sort, status changes, edit, delete.
+ * Orders come from the server, which only ever sends the logged-in baker's own orders.
  * Customer text is always added with textContent (not innerHTML) to prevent XSS.
  */
-Store.seedDemoData();
-
-const baker = Store.currentBaker();
-if (!baker) {
-  // Not logged in -> back to the login page.
-  window.location.href = 'login.html';
-  throw new Error('Not logged in');
-}
-
 const P = Pricing.PRICING;
 const state = { status: 'All', search: '', sort: 'pickup-asc' };
+let baker = null;  // the logged-in baker
+let orders = [];   // this baker's orders, as last loaded from the server
 
-/* ---------- Header ---------- */
-
-document.getElementById('welcome').textContent = `${baker.bakeryName} — orders`;
-
-const shareUrl = new URL(`order.html?baker=${encodeURIComponent(baker.username)}`, window.location.href).href;
-document.getElementById('share-url').textContent = shareUrl;
-document.getElementById('open-link').href = shareUrl;
-document.getElementById('copy-link').addEventListener('click', async () => {
-  try {
-    await navigator.clipboard.writeText(shareUrl);
-    flash('Link copied — paste it in your Instagram bio or send it to customers.');
-  } catch (err) {
-    flash('Copy failed — select the link and copy it manually.');
-  }
-});
-
-document.getElementById('logout-btn').addEventListener('click', () => {
-  Store.logout();
-  window.location.href = 'login.html';
-});
+/* ---------- Messages ---------- */
 
 let flashTimer;
-function flash(message) {
+function flash(message, type) {
   const box = document.getElementById('flash');
   box.textContent = message;
+  box.className = type === 'error' ? 'alert alert-error' : 'alert alert-success';
   box.hidden = false;
   clearTimeout(flashTimer);
-  flashTimer = setTimeout(() => { box.hidden = true; }, 3500);
+  flashTimer = setTimeout(() => { box.hidden = true; }, type === 'error' ? 6000 : 3500);
+}
+
+// If the session ran out (e.g. the server restarted), go back to the login page.
+function handleFailure(result) {
+  if (result.status === 401) {
+    window.location.href = 'login.html';
+    return;
+  }
+  flash(result.error, 'error');
 }
 
 /* ---------- Helpers ---------- */
@@ -64,8 +49,8 @@ function el(tag, className, text) {
 }
 
 function productSummary(order) {
-  const product = P.products[order.product];
-  const flavour = P.flavours[order.flavour];
+  const product = Pricing.lookup(P.products, order.product);
+  const flavour = Pricing.lookup(P.flavours, order.flavour);
   return `${order.quantity} × ${product ? product.label : order.product}, ${flavour ? flavour.label : order.flavour}`;
 }
 
@@ -81,7 +66,7 @@ function dueBadge(order) {
 
 /* ---------- Status filter buttons ---------- */
 
-function renderFilters(orders) {
+function renderFilters() {
   const box = document.getElementById('status-filters');
   box.innerHTML = '';
   ['All', ...Store.STATUSES].forEach((status) => {
@@ -89,6 +74,7 @@ function renderFilters(orders) {
     const button = el('button', 'status-filter');
     button.type = 'button';
     button.setAttribute('aria-pressed', String(state.status === status));
+    button.setAttribute('aria-label', `Show ${status === 'All' ? 'all' : status} orders (${count})`);
     button.append(el('span', 'count', String(count)), el('span', 'name', status));
     button.addEventListener('click', () => {
       state.status = status;
@@ -100,7 +86,7 @@ function renderFilters(orders) {
 
 /* ---------- Orders table ---------- */
 
-function visibleOrders(orders) {
+function visibleOrders() {
   const search = state.search.toLowerCase();
   const filtered = orders.filter((o) => {
     if (state.status !== 'All' && o.status !== state.status) return false;
@@ -135,7 +121,8 @@ function renderRow(order) {
   const details = el('td');
   details.dataset.label = 'Order';
   details.append(el('span', '', productSummary(order)));
-  const extras = [P.decorations[order.decoration] ? P.decorations[order.decoration].label.split(' (')[0] + ' decoration' : ''];
+  const decoration = Pricing.lookup(P.decorations, order.decoration);
+  const extras = [decoration ? decoration.label.split(' (')[0] + ' decoration' : ''];
   if (order.glutenFree) extras.push('Gluten-free');
   details.append(el('span', 'sub', extras.filter(Boolean).join(' · ')));
   if (order.instructions) details.append(el('span', 'sub', `“${order.instructions}”`));
@@ -166,10 +153,16 @@ function renderRow(order) {
   });
   select.value = order.status;
   select.dataset.status = order.status;
-  select.addEventListener('change', () => {
-    Store.updateOrder(baker.username, order.id, { status: select.value });
-    flash(`${order.customerName}'s order is now "${select.value}".`);
-    render();
+  select.addEventListener('change', async () => {
+    select.disabled = true;
+    const result = await Store.updateOrder(order.id, { status: select.value });
+    if (!result.ok) {
+      handleFailure(result);
+      render(); // put the dropdown back to the status that is really saved
+      return;
+    }
+    flash(`${order.customerName}'s order is now "${result.order.status}".`);
+    await refresh();
   });
   statusCell.appendChild(select);
 
@@ -179,15 +172,22 @@ function renderRow(order) {
   const wrap = el('div', 'actions');
   const editBtn = el('button', 'btn btn-secondary btn-small', 'Edit');
   editBtn.type = 'button';
+  editBtn.setAttribute('aria-label', `Edit ${order.customerName}'s order`);
   editBtn.addEventListener('click', () => openEditor(order));
   const deleteBtn = el('button', 'btn btn-danger btn-small', 'Delete');
   deleteBtn.type = 'button';
-  deleteBtn.addEventListener('click', () => {
-    if (confirm(`Delete order ${order.id} for ${order.customerName}? This can't be undone.`)) {
-      Store.deleteOrder(baker.username, order.id);
-      flash('Order deleted.');
-      render();
+  deleteBtn.setAttribute('aria-label', `Delete ${order.customerName}'s order`);
+  deleteBtn.addEventListener('click', async () => {
+    if (!confirm(`Delete order ${order.id} for ${order.customerName}? This can't be undone.`)) return;
+    deleteBtn.disabled = true;
+    const result = await Store.deleteOrder(order.id);
+    if (!result.ok) {
+      handleFailure(result);
+      render(); // re-enable the button
+      return;
     }
+    flash('Order deleted.');
+    await refresh();
   });
   wrap.append(editBtn, deleteBtn);
   actions.appendChild(wrap);
@@ -196,11 +196,11 @@ function renderRow(order) {
   return tr;
 }
 
+// Draws the whole dashboard from the orders we have.
 function render() {
-  const orders = Store.getOrders(baker.username);
-  renderFilters(orders);
+  renderFilters();
 
-  const rows = visibleOrders(orders);
+  const rows = visibleOrders();
   const body = document.getElementById('orders-body');
   body.innerHTML = '';
   rows.forEach((order) => body.appendChild(renderRow(order)));
@@ -209,7 +209,7 @@ function render() {
   const table = document.querySelector('.orders-table');
   if (rows.length === 0) {
     empty.textContent = orders.length === 0
-      ? 'No orders yet. Share your order link with customers to get started!'
+      ? 'No orders yet. Share your order link with customers to get started! 🧁'
       : 'No orders match this filter.';
     empty.hidden = false;
     table.hidden = true;
@@ -217,6 +217,17 @@ function render() {
     empty.hidden = true;
     table.hidden = false;
   }
+}
+
+// Loads the latest orders from the server, then redraws.
+async function refresh() {
+  const result = await Store.getOrders();
+  if (!result.ok) {
+    handleFailure(result);
+    return;
+  }
+  orders = result.orders;
+  render();
 }
 
 document.getElementById('search').addEventListener('input', (e) => {
@@ -233,6 +244,7 @@ document.getElementById('sort').addEventListener('change', (e) => {
 
 const dialog = document.getElementById('edit-dialog');
 const editForm = document.getElementById('edit-form');
+const saveButton = editForm.querySelector('button[type="submit"]');
 let editingId = null;
 
 function fillSelect(select, entries) {
@@ -295,19 +307,84 @@ editForm.addEventListener('input', updateEditPrice);
 editForm.addEventListener('change', updateEditPrice);
 document.getElementById('edit-cancel').addEventListener('click', () => dialog.close());
 
-editForm.addEventListener('submit', (event) => {
+editForm.addEventListener('submit', async (event) => {
   event.preventDefault();
+  if (saveButton.disabled) return;
   const data = readEditForm();
   // Bakers may keep a past pickup date (e.g. editing an old completed order).
   const errors = Validation.validateOrder(data, { allowPastDates: true });
   showEditErrors(errors);
   if (Object.keys(errors).length) return;
 
-  const estimate = Pricing.calculatePrice(data);
-  Store.updateOrder(baker.username, editingId, { ...data, estimatedPrice: estimate.total });
+  saveButton.disabled = true;
+  const result = await Store.updateOrder(editingId, data);
+  saveButton.disabled = false;
+  if (!result.ok) {
+    showEditErrors(result.errors);
+    if (!Object.keys(result.errors).length) {
+      dialog.close();
+      handleFailure(result);
+    }
+    return;
+  }
   dialog.close();
   flash('Order updated.');
-  render();
+  await refresh();
 });
 
-render();
+// Copies text to the clipboard. Tries the modern way first, then an older way
+// that still works in browsers that block clipboard access.
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (err) {
+    const helper = el('textarea', 'copy-helper');
+    helper.value = text;
+    helper.setAttribute('readonly', '');
+    document.body.appendChild(helper);
+    helper.select();
+    let copied = false;
+    try {
+      copied = document.execCommand('copy');
+    } catch (e) {
+      copied = false;
+    }
+    helper.remove();
+    return copied;
+  }
+}
+
+/* ---------- Start ---------- */
+
+async function init() {
+  const me = await Store.currentBaker();
+  if (!me.ok || !me.baker) {
+    // Not logged in -> back to the login page.
+    window.location.href = 'login.html';
+    return;
+  }
+  baker = me.baker;
+
+  document.getElementById('welcome').textContent = `${baker.bakeryName} — orders`;
+
+  const shareUrl = new URL(`order.html?baker=${encodeURIComponent(baker.username)}`, window.location.href).href;
+  document.getElementById('share-url').textContent = shareUrl;
+  document.getElementById('open-link').href = shareUrl;
+  document.getElementById('copy-link').addEventListener('click', async () => {
+    if (await copyText(shareUrl)) {
+      flash('Link copied — paste it in your Instagram bio or send it to customers.');
+    } else {
+      flash('Copy failed — select the link and copy it manually.', 'error');
+    }
+  });
+
+  await refresh();
+}
+
+document.getElementById('logout-btn').addEventListener('click', async () => {
+  await Store.logout();
+  window.location.href = 'login.html';
+});
+
+init();

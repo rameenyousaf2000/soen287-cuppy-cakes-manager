@@ -5,6 +5,7 @@
 .vscode/
 .idea/
 
-# for the back end later
+# installed packages and saved data (created when the server runs)
 node_modules/
+data/
 .env
